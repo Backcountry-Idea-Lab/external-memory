@@ -1,0 +1,536 @@
+<title>__TITLE__</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22/%3E%3Cpath%20fill%3D%22%233e4149%22%20d%3D%22M9%206h15v4.5H14.2v3.2h8.6v4.4h-8.6v3.4H24.4V26H9z%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm reading column; sticky status strip; sections -> type -> themed groups of checkable asks. */
+:root{
+  /* C4: white ground, charcoal type, tangerine checks, warm peach fire, grey links and buttons */
+  --bg:#ffffff; --surface:#ffffff; --ink:#3e4149; --muted:#3e4149; --line:#e4e4e1;
+  --accent:#3e4149; --accent-soft:#f1f1ef; --btn-hover:#e6e6e3;
+  --high:#b4391c; --high-soft:#f8e3dc; --med:#8a6a1c; --med-soft:#f4ecd6; --low:#75787e; --low-soft:#f1f1ef;
+  --ok:#2f7a4f; --ok-soft:#e2f1e7; --check:#ff5a1f;
+  --link:#3e4149; --fire-bg:#ffe3d6; --tag-high:rgba(201,85,59,.13); --on-tag:#b4391c;
+  --f-display:"Syne", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Work Sans", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono:"Work Sans", "Helvetica Neue", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f1f1e; --surface:#1f1f1e; --ink:#ecebe8; --muted:#ecebe8; --line:#3a3a38;
+  --accent:#ecebe8; --accent-soft:#33332f; --btn-hover:#3f3f3b;
+  --high:#f08a6e; --high-soft:#3d2620; --med:#d9b86c; --med-soft:#3a3323; --low:#a3a6ab; --low-soft:#33332f;
+  --ok:#78c995; --ok-soft:#1d3326; --check:#ff7a45; --link:#ecebe8; --fire-bg:#4a2a1e; --tag-high:rgba(240,138,110,.18); --on-tag:#f39a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f1f1e; --surface:#1f1f1e; --ink:#ecebe8; --muted:#ecebe8; --line:#3a3a38;
+  --accent:#ecebe8; --accent-soft:#33332f; --btn-hover:#3f3f3b;
+  --high:#f08a6e; --high-soft:#3d2620; --med:#d9b86c; --med-soft:#3a3323; --low:#a3a6ab; --low-soft:#33332f;
+  --ok:#78c995; --ok-soft:#1d3326; --check:#ff7a45; --link:#ecebe8; --fire-bg:#4a2a1e; --tag-high:rgba(240,138,110,.18); --on-tag:#f39a80; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:780px;margin:0 auto;padding-inline:20px;padding-block:0 64px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 12px}
+.bar-in{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+h1{font-family:var(--f-display);font-weight:800;font-size:32px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.dot.busy{background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.dot.warn{background:var(--med)}
+.dot.err{background:var(--high)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.busy{animation:none}}
+button{font:inherit;cursor:pointer}
+.btn{font-family:var(--f-body);font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:0;border-radius:999px;padding:7px 14px}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.chk:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.notice{margin-top:16px;padding:10px 14px;border-radius:8px;font-size:14px;background:var(--med-soft);color:var(--ink);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice.err{background:var(--high-soft)}
+.notice .btn{margin-left:auto}
+h2{font-family:var(--f-display);font-weight:600;font-size:23px;margin:44px 0 14px;letter-spacing:-.005em;text-wrap:balance}
+h2:has(+ .sub){margin-bottom:2px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 6px}
+h3{font-family:var(--f-body);font-size:15px;font-weight:600;color:var(--ink);margin:0}
+.group{margin:0 0 16px}
+.ghead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.pill{font-family:var(--f-mono);font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px}
+.fire{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--fire-bg);font-size:13px;line-height:1;flex:none}
+.p-High{color:var(--on-tag);background:var(--tag-high);font-weight:600}
+.p-Medium{color:var(--med);background:var(--med-soft)}
+.p-Low{color:var(--low);background:var(--low-soft)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:4px 0}
+.clear{display:grid;place-items:center;width:28px;height:28px;margin:-3px -4px 0 0;border:0;border-radius:6px;background:transparent;color:var(--muted)}
+.clear:hover{color:var(--accent);background:var(--accent-soft)}
+.clear:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.clear svg{width:16px;height:16px}
+.done-head{display:flex;justify-content:flex-end;margin:10px 0 4px}
+.chk{appearance:none;width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--muted);border-radius:4px;background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.chk:checked{background:var(--check);border-color:var(--check)}
+.chk:checked::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.body{min-width:0}
+.body p{margin:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11.5px;color:var(--muted);align-items:center}
+.meta a{color:var(--link);text-decoration:none;font-weight:600}
+.meta a:hover{text-decoration:underline;text-underline-offset:3px}
+.tag{font-family:var(--f-mono)}
+.tag.new{color:var(--accent)}
+.res{color:var(--ok);background:var(--ok-soft);padding:1px 7px;border-radius:999px;font-weight:600}
+.fyi li{font-size:13px}
+.type3{margin:32px 0 12px}
+h4{font-family:var(--f-body);font-size:14px;font-weight:600;color:var(--ink);margin:0}
+h2.break{margin-top:48px;padding-top:28px;border-top:2px solid var(--accent-soft);font-weight:800;font-size:27px;letter-spacing:-.02em;line-height:1.1}
+.theme{font-weight:600;color:var(--ink)}
+.fyi .when{font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-left:6px}
+details{margin-top:36px}
+summary{font-family:var(--f-display);font-weight:600;font-size:17px;cursor:pointer}
+.done .item{opacity:.7}
+.done .body p{text-decoration:line-through;text-decoration-color:var(--muted)}
+.empty{margin-top:28px;padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
+.add{margin-top:12px;padding:16px;border-radius:12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px}
+.add[hidden]{display:none!important}
+.add .btn{background:var(--surface)}
+.add .btn:hover{background:var(--btn-hover)}
+.add-label{font-family:var(--f-display);font-weight:600;font-size:17px}
+.add-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.add textarea{flex:1 1 320px;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid transparent;border-radius:10px;padding:10px 12px;resize:vertical;line-height:1.45}
+.add textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.add-actions{display:flex;gap:8px;align-items:center}
+.add-note{margin:0;font-size:12px;min-height:1em}
+.hint.contact{margin-top:6px}
+.hint a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.hint{color:var(--muted);font-size:12px;margin-top:40px;line-height:1.6}
+</style>
+
+<div class="bar"><div class="wrap" style="padding-block:0">
+  <div class="bar-in">
+    <h1>__TITLE__</h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Loading your tracker…</span>
+      <button class="btn" id="refreshBtn" type="button">Check now</button><button class="btn" id="addJump" type="button">Add item</button><button class="btn" id="catchupBtn" type="button" hidden>Catch up</button><button class="btn" id="backfillBtn" type="button" hidden data-retired>Check last 2 weeks</button></div>
+  </div>
+  <form id="addForm" class="add" autocomplete="off" hidden>
+    <label for="addText" class="add-label">Add an item</label>
+    <div class="add-row">
+      <textarea id="addText" rows="2" placeholder="e.g. Send Vera feedback on the ads plan by Friday, or: waiting on Alethia for the CPA data"></textarea>
+      <div class="add-actions">
+        <button class="btn" id="addBtn" type="submit">Add</button>
+      </div>
+    </div>
+    <p class="add-note" id="addNote"></p>
+  </form>
+</div></div>
+
+<main class="wrap">
+  <div id="notices"></div>
+  <div id="list"><div class="empty">Your open asks will appear here once the tracker loads.</div></div>
+  <details id="doneBox" hidden><summary id="doneSum">Ticked off</summary><div class="done" id="doneList"></div></details>
+  <p class="hint" id="hint"></p>
+  <p class="hint contact">Something missing or not quite right? Let whoever set this page up know.</p>
+
+</main>
+
+<script>
+(() => {
+const CONFIG = __CONFIG__;
+const SELF_ID = CONFIG.user.id;
+const NAME = CONFIG.user.name || "the user";
+const WHO = [CONFIG.user.fullName, CONFIG.user.role && CONFIG.company ? CONFIG.user.role+" at "+CONFIG.company : (CONFIG.user.role||CONFIG.company||"")].filter(Boolean).join(", ");
+const VIP = (CONFIG.vip && CONFIG.vip.id) ? CONFIG.vip : null;
+const VIP_NAME = VIP ? (VIP.name || "their manager") : "";
+const TZ = CONFIG.timezone || "America/New_York";
+const SLACK = "Slack";
+const EVERY = Math.max(10, Number(CONFIG.everyMinutes)||30) * 60 * 1000;
+const CHANNELS = Array.isArray(CONFIG.channels) ? CONFIG.channels : [];
+const TEAM = Array.isArray(CONFIG.team) ? CONFIG.team : [];
+const ORG = [VIP ? VIP.name+" "+VIP.id+(VIP.label?" ("+VIP.label+")":"") : "", ...TEAM.map(t=>t.name+" "+t.id)].filter(Boolean).join(", ") + (CONFIG.teamRule ? ". Also: "+CONFIG.teamRule : "") || "(not set)";
+const TOPICS = (Array.isArray(CONFIG.topics) && CONFIG.topics.length) ? CONFIG.topics.join(", ") : "the user's areas of expertise";
+const THEME_EX = (Array.isArray(CONFIG.themeExamples) && CONFIG.themeExamples.length ? CONFIG.themeExamples : ["Launch","Hiring","Team & HR","Budget","IT"]).map(t=>'"'+t+'"').join(", ");
+const TRACK_TEAM = CONFIG.trackTeamAsks !== false && TEAM.length > 0;
+const TYPES = ["To-do","Approval","Feedback","Question"];
+const WAIT_TYPES = ["Approval","Feedback","Deliverable","Question"];
+const PRI = ["High","Medium","Low"];
+
+const $ = id => document.getElementById(id);
+let db = null, mcp = null, sample = null, ref = null;
+let state = null, running = false, lastCheck = 0, triagePausedUntil = 0, writeChain = Promise.resolve();
+const notices = new Map();
+
+// ---------- time helpers ----------
+const fmtDay = ms => new Intl.DateTimeFormat("en-GB",{timeZone:TZ,weekday:"short",day:"numeric",month:"short"}).format(ms).replace(",","");
+const fmtTime = ms => new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"}).format(ms).replace(" ","").toLowerCase();
+const dayKey = ms => new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(ms);
+const weekdayPT = ms => new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short"}).format(ms);
+function weekdaysBetween(a,b){ let n=0; for(let t=a+86400000; dayKey(t)<=dayKey(b); t+=86400000){ const w=weekdayPT(t); if(w!=="Sat"&&w!=="Sun") n++; } return n; }
+const isoDay = ms => new Date(ms).toISOString().slice(0,10);
+
+// ---------- notices ----------
+function setNotice(key, msg, kind, action){ if(msg) notices.set(key,{msg,kind,action}); else notices.delete(key); drawNotices(); }
+function drawNotices(){
+  const box=$("notices"); box.textContent="";
+  for(const [,n] of notices){ const d=document.createElement("div"); d.className="notice"+(n.kind==="err"?" err":"");
+    const s=document.createElement("span"); s.textContent=n.msg; d.append(s);
+    if(n.action){ const b=document.createElement("button"); b.className="btn"; b.type="button"; b.textContent=n.action.label; b.onclick=n.action.run; d.append(b); }
+    box.append(d); }
+}
+function setStatus(text, kind){ $("statusText").textContent=text; $("dot").className="dot"+(kind?" "+kind:""); }
+
+// ---------- state ----------
+const blank = () => ({version:1,lastRunAt:0,seen:[],items:[]});
+function save(next){
+  state = next; render();
+  if(!ref) return;
+  writeChain = writeChain.then(()=>ref.set(next)).catch(e=>{
+    setNotice("save", e && e.code==="invalid_argument" ? "Only the owner can change this tracker, so ticks here won't be saved." : "Couldn't save that change. It will be retried with your next tick.", "err");
+  });
+}
+function clone(s){ return JSON.parse(JSON.stringify(s)); }
+function toggle(id, checked){
+  const next=clone(state); const it=next.items.find(i=>i.id===id); if(!it) return;
+  it.done=checked; it.doneAt=checked?Date.now():null; if(!checked) it.cleared=false; save(next);
+}
+function clearDone(ids){
+  const next=clone(state); const set=new Set(ids);
+  next.items.forEach(i=>{ if(i.done && set.has(i.id)) i.cleared=true; }); save(next);
+}
+
+// ---------- render ----------
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function effPriority(it){ const base=PRI.indexOf(it.priority)<0?2:PRI.indexOf(it.priority); const carried=weekdaysBetween(it.firstSeen||Date.now(), Date.now()); return PRI[Math.max(0, base-(carried>=3?1:0))]; }
+function dateTag(it){ const t=it.firstSeen||Date.now(); return dayKey(t)===dayKey(Date.now()) ? {txt:"new",cls:"tag new"} : {txt:"since "+fmtDay(t),cls:"tag"}; }
+function fire(){ const f=el("span","fire","\u{1F525}"); f.setAttribute("role","img"); f.setAttribute("aria-label","High priority"); f.title="High priority"; return f; }
+function itemRow(it, opts){
+  opts=opts||{};
+  const li=el("li","item "+effPriority(it));
+  const c=document.createElement("input"); c.type="checkbox"; c.className="chk"; c.id="chk-"+btoa(unescape(encodeURIComponent(it.id))).replace(/[^a-z0-9]/gi,"").slice(-40);
+  c.checked=!!it.done; c.setAttribute("aria-label","Done: "+it.person); c.onchange=()=>toggle(it.id,c.checked);
+  const b=el("div","body"); const p=el("p"); if(it.person){ const who=el("strong",null,it.person+(it.askedBy?" (for "+it.askedBy+")":"")+(it.channel?" in #"+it.channel.replace(/^#/,""):"")+": "); p.append(who); } p.append(document.createTextNode(it.text||"")); b.append(p);
+  const m=el("div","meta");
+  if(opts.showTheme){ const pr=effPriority(it); if(pr==="High") m.append(fire()); if(it.theme) m.append(el("span","theme",it.theme)); }
+  const dt=dateTag(it); if(dt.txt!=="new") m.append(el("span",dt.cls,dt.txt));
+  if(it.resolved && !it.done) m.append(el("span","res", it.section==="waiting" ? "Looks answered in Slack, tick off?" : "Looks resolved in Slack, tick off?"));
+  if(it.link && /^https:\/\//.test(it.link)){ const a=el("a",null,"Open in Slack"); a.href=it.link; a.target="_blank"; a.rel="noopener"; m.append(a); }
+  b.append(m); li.append(c,b);
+  if(it.done){ const x=el("button","clear"); x.type="button"; x.title="Clear"; x.setAttribute("aria-label","Clear "+it.person+"'s ticked ask");
+    x.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+    x.onclick=()=>clearDone([it.id]); li.append(x); }
+  return li;
+}
+function groupBlock(items, hl){
+  hl=hl||"h3";
+  const groups=new Map();
+  for(const it of items){ const k=it.theme||"Other"; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(it); }
+  const arr=[...groups].map(([theme,list])=>{ const pr=Math.min(...list.map(i=>PRI.indexOf(effPriority(i)))); list.sort((a,b)=>(a.firstSeen||0)-(b.firstSeen||0)); return {theme,list,pr}; }).sort((a,b)=>a.pr-b.pr);
+  const frag=document.createDocumentFragment();
+  for(const g of arr){ const d=el("div","group"); const h=el("div","ghead"); h.append(el(hl,null,g.theme)); if(g.pr===0) h.append(fire()); d.append(h);
+    const ul=el("ul"); g.list.forEach(i=>ul.append(itemRow(i))); d.append(ul); frag.append(d); }
+  return frag;
+}
+function render(){
+  if(!state) return;
+  const now=Date.now();
+  const open=state.items.filter(i=>!i.done && i.type!=="FYI");
+  const direct=open.filter(i=>i.section!=="help"), help=open.filter(i=>i.section==="help");
+  const fyi=state.items.filter(i=>i.type==="FYI" && !i.done && now-(i.firstSeen||0)<86400000);
+
+  $("backfillBtn").hidden=true;
+  { const c=catchUpLive(); $("catchupBtn").hidden=!c || running; if(c) $("catchupBtn").textContent=c.first?"Catch up on the last 2 weeks":"Catch up since "+fmtDay(c.from); }
+  const list=$("list"); list.textContent="";
+  const sections=[["direct",null,null],["help","You could help","Open questions in your channels that you're well placed to answer. Not asked of you directly."],["waiting","Waiting on",null]];
+  const sec=i=>i.section==="help"||i.section==="waiting"?i.section:"direct";
+  let any=false;
+  for(const [key,title,sub] of sections){
+    const its=open.filter(i=>sec(i)===key); const fy=fyi.filter(i=>sec(i)===key);
+    if(!its.length && !fy.length) continue; any=true;
+    if(title){ list.append(el("h2",key==="waiting"?"break":null,title)); if(sub) list.append(el("p","sub",sub)); }
+    if(key==="help"){ list.append(groupBlock(its)); continue; }
+    if(key==="waiting"){ for(const ty of WAIT_TYPES){ const x=its.filter(i=>i.type===ty); if(!x.length) continue; list.append(el("h2",null,ty)); list.append(groupBlock(x)); } continue; }
+    for(const ty of TYPES){ const x=its.filter(i=>i.type===ty); if(!x.length) continue; list.append(el("h2",null,ty)); list.append(groupBlock(x)); }
+    if(fy.length){ list.append(el("h2",null,"No action")); list.append(el("p","sub","FYIs clear after 24 hours.")); const ul=el("ul");
+      fy.sort((a,b)=>(b.firstSeen||0)-(a.firstSeen||0)).forEach(i=>ul.append(itemRow(i)));
+      list.append(ul); }
+  }
+  if(!any) list.append(el("div","empty","No open asks right now. New ones will show up here at the next check."));
+
+  const done=state.items.filter(i=>i.done && !i.cleared).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  $("doneBox").hidden=!done.length; $("doneSum").textContent="Ticked off ("+done.length+")";
+  const dl=$("doneList"); dl.textContent="";
+  if(done.length>1){ const hd=el("div","done-head"); const all=el("button","btn","Clear all"); all.type="button"; all.onclick=()=>clearDone(done.map(i=>i.id)); hd.append(all); dl.append(hd); }
+  const ul=el("ul"); done.forEach(i=>ul.append(itemRow(i))); dl.append(ul);
+}
+
+// ---------- Slack reads ----------
+function textOf(res){ const p=res && res.payload; if(typeof p==="string") return p; if(p && typeof p==="object"){ return [p.results,p.messages,p.pagination_info].filter(Boolean).join("\n") || JSON.stringify(p); } return (res&&res.content||[]).map(c=>c.text||"").join("\n"); }
+function mcpProblem(e){
+  const c=e&&e.code;
+  if(c==="needs_reauth") return ["Slack needs reconnecting. Reconnect it in claude.ai Settings → Connectors, then press Check now.","err",true];
+  if(c==="server_not_connected"||c==="selection_required") return ["Slack isn't connected for this page. Add or choose Slack in claude.ai Settings → Connectors.","err",true];
+  if(c==="not_in_manifest"||c==="blocked_by_policy"||c==="consent_required") return ["Slack access is off for this page. Turn it on in this page's Permissions, then press Check now.","err",true];
+  if(c==="not_granted"||c==="capability_disabled"||c==="capability_removed") return ["Live Slack reads aren't available in this view. Open the page from claude.ai.","err",true];
+  return [null,null,false];
+}
+async function call(tool, input){
+  try { return textOf(await mcp.callTool(SLACK, tool, input, {cache:false})); }
+  catch(e){ if(e && e.retryable){ await new Promise(r=>setTimeout(r, Math.min(e.retryAfterMs||1500,15000)+Math.random()*800)); return textOf(await mcp.callTool(SLACK, tool, input, {cache:false})); } throw e; }
+}
+async function searchAll(base){
+  let out="", cursor=null;
+  for(let page=0; page<8; page++){
+    const t=await call("slack_search_public_and_private", Object.assign({}, base, cursor?{cursor}:{}));
+    out+=t+"\n"; const m=t.match(/cursor `([^`]+)`/); if(!m || /No more pages/i.test(t)) break; cursor=m[1];
+  }
+  return out;
+}
+async function pool(tasks, n){ const res=new Array(tasks.length); let i=0; await Promise.all(Array.from({length:n},async()=>{ while(i<tasks.length){ const k=i++; try{ res[k]={ok:true,v:await tasks[k]()}; }catch(e){ res[k]={ok:false,e}; } } })); return res; }
+function keysFrom(text){
+  const keys=[];
+  for(const m of text.matchAll(/Message_ts: ([\d.]+)/g)) keys.push(m[1]);
+  for(const block of text.split("=== Message from").slice(1)){ const ts=(block.match(/Message TS: ([\d.]+)/)||[])[1]; if(!ts) continue; const th=(block.match(/Thread: (\d+) replies \(latest: ([^)]+)\)/)); keys.push(ts+(th?"|"+th[1]+"|"+th[2]:"")); }
+  return keys;
+}
+async function gather(windowStart, opts){
+  opts=opts||{};
+  const after=String(Math.floor(windowStart/1000)), dayFilter=" after:"+isoDay(windowStart-86400000)+(opts.end?" before:"+isoDay(opts.end+86400000):"");
+  const common=Object.assign({sort:"timestamp",include_context:false,response_format:"detailed",limit:20,natural_language_query:"",after}, opts.end?{before:String(Math.floor(opts.end/1000))}:{});
+  const jobs=[
+    ["Direct and group messages to "+NAME,()=>searchAll(Object.assign({filters:"to:<@"+SELF_ID+">"+dayFilter},common))],
+    ["@mentions of "+NAME,()=>searchAll(Object.assign({keywords:["<@"+SELF_ID+">"],filters:dayFilter.trim()},common))],
+    [NAME+"'s own messages",()=>searchAll(Object.assign({filters:"from:<@"+SELF_ID+">"+dayFilter},common))],
+    ...(VIP && TRACK_TEAM ? [[VIP_NAME+"'s messages (asks to "+NAME+"'s team)",()=>searchAll(Object.assign({filters:"from:<@"+VIP.id+">"+dayFilter},common))]] : []),
+    ...(opts.noChannels?[]:CHANNELS.map(([id,name])=>["#"+name+" ("+id+")",()=>call("slack_read_channel",{channel_id:id,oldest:after,response_format:"detailed",limit:100})]))
+  ];
+  const nSearch=jobs.length-(opts.noChannels?0:CHANNELS.length);
+  const res=await pool(jobs.map(j=>j[1]),4);
+  const blocks=[], keys=[]; let firstErr=null, okCount=0;
+  res.forEach((r,i)=>{ if(r.ok){ okCount++; const txt=r.v.slice(0, i===2?100000:(i<nSearch?60000:9000)); blocks.push("### "+jobs[i][0]+"\n"+txt); keys.push(...keysFrom(r.v)); } else if(!firstErr) firstErr=r.e; });
+  return {blocks,keys,firstErr,okCount,total:jobs.length,searchesOk:res.slice(0,3).every(r=>r.ok)};
+}
+
+// ---------- triage with Claude ----------
+const sampleTools = () => [
+  {name:"read_thread",description:"Read a Slack thread (parent plus all replies). Returns text. Use the channel id and the thread_ts from the permalink (thread_ts=... or the p-number with a dot before the last 6 digits).",
+   inputSchema:{type:"object",properties:{channel_id:{type:"string"},message_ts:{type:"string"}},required:["channel_id","message_ts"]},
+   execute: async (inp,ctx)=> (await call("slack_read_thread",{channel_id:String(inp.channel_id),message_ts:String(inp.message_ts),response_format:"concise"})).slice(0,28000)},
+  {name:"read_conversation",description:"Read a DM, group DM or channel from a timestamp onward (newest first). channel_id can be a D/C id or a user id. Returns text.",
+   inputSchema:{type:"object",properties:{channel_id:{type:"string"},oldest:{type:"string"}},required:["channel_id"]},
+   execute: async (inp)=> (await call("slack_read_channel",Object.assign({channel_id:String(inp.channel_id),response_format:"concise",limit:60}, inp.oldest?{oldest:String(inp.oldest)}:{}))).slice(0,28000)},
+  {name:"read_user_profile",description:"Look up a Slack user's title, to check whether someone outside the listed org is a designer, user researcher or in creative production.",
+   inputSchema:{type:"object",properties:{user_id:{type:"string"}},required:["user_id"]},
+   execute: async (inp)=> (await call("slack_read_user_profile",{user_id:String(inp.user_id),response_format:"concise"})).slice(0,4000)}
+];
+function buildPrompt(raw, windowStart, opts){
+  opts=opts||{};
+  const now=Date.now();
+  const open=state.items.filter(i=>!i.done && i.type!=="FYI").map(i=>({id:i.id,section:i.section,type:i.type,theme:i.theme,priority:i.priority,person:i.person,channel:i.channel||undefined,text:i.text,link:i.link,resolved:!!i.resolved,since:fmtDay(i.firstSeen)}));
+  const done=state.items.filter(i=>i.done && now-(i.doneAt||0)<14*86400000).map(i=>({id:i.id,person:i.person,text:(i.text||"").slice(0,140)}));
+  const fyis=state.items.filter(i=>i.type==="FYI" && now-(i.firstSeen||0)<86400000).map(i=>({person:i.person,text:i.text}));
+  return `You maintain ${NAME}'s live "asks" tracker from Slack. ${NAME}${WHO?" = "+WHO:""}, Slack user ${SELF_ID}, timezone ${TZ}. It is now ${fmtDay(now)} ${fmtTime(now)} local time. Below is Slack activity since ${fmtDay(windowStart)} ${fmtTime(windowStart)}${opts.end?" until "+fmtDay(opts.end)+" "+fmtTime(opts.end):""}, the tracker's current open items, and recently ticked items. You can read more with the tools. Write about ${NAME} in the second person ("you").
+
+RULES
+1. Carried items: every open item below must come back in your output with the same id, section, type and wording (you may append a short new detail). Re-check each: if ${NAME} has since answered or done it (their own messages are included; read the thread or DM if unsure), set "resolved": true. For section "help" items only, OMIT the item if someone else has since fully and confidently answered it.
+2. New direct asks: DMs/group DMs to ${NAME} and @mentions. Ignore bots, Google Drive notifications, empty messages and anything already covered by an open or recently ticked item (add new detail to the open item instead of duplicating). Before adding one, check what happened after it: for channel asks read the full thread (read_thread); for DMs read the conversation from the ask's timestamp (read_conversation). Skip it if RESOLVED: ${NAME} replied with the substance anywhere there (even to someone else, short, or untagged), or others clearly closed it (meeting cancelled; someone else answered and the asker acknowledged). Skip it entirely if it is NOT ${NAME.toUpperCase()}'S: it went to a group and the call was handed to someone else ("I'll defer to Sam"), or the asker is clearly waiting on someone else — unless someone asks for ${NAME}'s own input. Keep it if ${NAME} only acknowledged ("will look later") and hasn't followed through; mention their promise. Merge a run of messages from one person on one topic into one item.
+3. Types: "Approval" (needs a yes/no, sign-off, budget OK, permission), "Feedback" (review/opinion on work), "Question" (information, an answer, a small task incl. IT/admin), "FYI" (updates, thanks, "I'll get back to you", awareness only, tiny one-click chores). Only include NEW FYIs from this window; earlier FYIs are kept by the page.
+4. Section: "direct" for every ask made to ${NAME} (DMs, group DMs, mentions), whoever it is from. For context, ${NAME}'s team is: ${ORG}.
+5. "help" section: questions or decision/confirmation requests posted to a GROUP (not to ${NAME}) in the channel reads, on topics where ${NAME} is the natural expert: ${TOPICS}. Not addressed to one specific person other than ${NAME}, not handed to someone else, still open (read the thread if it has replies; drop if answered confidently or ${NAME} replied; keep if replies are unsure, contradictory or still asking). Skip chit-chat, announcements, surveys, FYIs. At most 8 help items in total including carried ones; the most consequential first. Set "channel" to the channel name.
+5b. "waiting" section: things ${NAME} asked other people for, found in ${NAME}'s own messages (DMs, group DMs, threads, channels): a deliverable, a review, a sign-off, information, a meeting, a task. Skip thanks, chit-chat, rhetorical questions, and requests made on someone else's behalf where ${NAME} isn't waiting. Before adding one, read the thread or DM after the message: skip it if the person has already delivered or answered. For carried "waiting" items, set "resolved": true once they have delivered or answered. Type from ${NAME}'s side: "Approval" = they need a yes/sign-off/permission; "Feedback" = they asked for a review or opinion; "Deliverable" = they asked someone to make or send a piece of work (designs, a doc or deck, a plan, assets, copy, a data pull or report); "Question" = they asked for information, an answer or a small task that is not a deliverable. Never "FYI". "Deliverable" is only for this section. Re-check the type of every carried "waiting" item and change it to "Deliverable" whenever a piece of work was asked for. person = who was asked; text says what was asked for and any deadline, written to ${NAME} ("You asked ... for ..."); link = permalink of ${NAME}'s message; priority as in rule 6.
+${TRACK_TEAM ? `5c. "waiting" also covers asks OTHER people made of someone on ${NAME}'s team (the team list in rule 4${VIP?", not "+VIP_NAME+" themself":""}): a task, deliverable, review, sign-off or answer requested of a team member, found in ${VIP?VIP_NAME+"'s messages, ":""}the channel reads, group DMs and threads.${VIP?" "+VIP_NAME+"'s asks to the team matter most: always include them and make them \"High\".":""} Include asks from others only when they are substantial (skip tiny logistics and chit-chat). Check the thread or DM: skip it if the team member has already delivered or answered; for carried items set "resolved": true once they have. Use the same types as 5b from the asker's side. person = the team member who was asked; askedBy = who asked; text says what was asked and any deadline; link = permalink of the ask. Leave askedBy empty for ${NAME}'s own asks.
+` : ""}6. theme: a short label grouping related asks (e.g. ${THEME_EX}). priority: "High" if it blocks someone's work, is due today or tomorrow, ${VIP?"comes from "+VIP_NAME+", ":""}or is about a launch or hiring decision; "Medium" if needed this week and no one is blocked; "Low" otherwise. Do not bump for age; the page does that.
+7. text: what they need, in plain language, 1-2 lines, written to ${NAME} ("you"). person: first name (or full name if ambiguous). link: the Slack permalink of the ask. id: for carried items the given id; for new items the permalink.
+
+${opts.backfill?"ONE-TIME LOOK-BACK: this is older history, read to catch asks the tracker missed. Do NOT return FYIs and do NOT add new \"help\" items. Be strict about resolution: anything "+NAME+" has since answered or done, or that others closed out, or that is clearly no longer relevant, is skipped. Still return every carried open item unchanged unless you have new detail.\n\n":""}8. date: the day the ask was made, as YYYY-MM-DD. Items whose id starts with "manual:" were added by hand: return them unchanged except "resolved"; their type stays "To-do" (or their "waiting" type), and never use "To-do" for anything else.
+9. One item per piece of work. Asks often form a chain between the same people about the same thing, e.g. ${NAME} asked Jady for a survey draft (a "waiting" item), then Jady sent it and asked for ${NAME}'s feedback (a "direct" item). Show only ONE item per chain: the most recent step. A task ${NAME} was asked to do wins over something ${NAME} is waiting on. Return the surviving item with "supersedes": [ids of every older open item in the same chain], and do not return the superseded items. Look for chains among the carried open items every run, not only in new messages.
+
+OUTPUT: reply with only JSON: {"items":[{"id":"","section":"direct|help|waiting","type":"Approval|Feedback|Question|Deliverable|To-do|FYI","theme":"","priority":"High|Medium|Low","person":"","channel":"","text":"","link":"","date":"","askedBy":"","supersedes":[],"resolved":false}]}
+
+CURRENT OPEN ITEMS
+${JSON.stringify(open)}
+
+RECENTLY TICKED (do not re-add)
+${JSON.stringify(done)}
+
+FYIS ALREADY SHOWN (do not repeat)
+${JSON.stringify(fyis)}
+
+SLACK ACTIVITY
+${raw.blocks.join("\n\n")}`.slice(0, 240000);
+}
+function merge(base, out, runAt, newSeen, opts){
+  opts=opts||{};
+  const next=clone(base); const now=Date.now();
+  const byId=new Map(next.items.map(i=>[i.id,i]));
+  const returned=new Set();
+  for(const r of (out && Array.isArray(out.items) ? out.items : [])){
+    if(!r || typeof r!=="object") continue;
+    const id=String(r.id||r.link||"").trim(); if(!id) continue;
+    const section=r.section==="help"||r.section==="waiting"?r.section:"direct";
+    let type=["Approval","Feedback","Question","Deliverable","To-do","FYI"].includes(r.type)?r.type:"Question";
+    const wasManual=id.startsWith("manual:");
+    if(type==="To-do" && (section!=="direct" || !wasManual)) type=section==="waiting"?"Question":"Question";
+    if(wasManual && section==="direct") type="To-do";
+    if(section==="waiting" && type==="FYI") continue;
+    if(section!=="waiting" && type==="Deliverable") type="Question";
+    const fields={section,type,theme:String(r.theme||"Other").slice(0,60),priority:PRI.includes(r.priority)?r.priority:"Medium",person:String(r.person||"").slice(0,60),channel:section==="help"?String(r.channel||"").slice(0,60):"",text:String(r.text||"").slice(0,600),link:/^https:\/\//.test(r.link||"")?String(r.link):"",askedBy:section==="waiting"?String(r.askedBy||"").slice(0,40):"",resolved:!!r.resolved};
+    const prev=byId.get(id); returned.add(id);
+    if(prev){ if(prev.done) continue; Object.assign(prev, prev.type==="FYI"?{}:fields, {updatedAt:now}); }
+    else { const dt=/^\d{4}-\d{2}-\d{2}$/.test(String(r.date||""))?Date.parse(r.date+"T12:00:00-07:00"):NaN;
+      const first=(dt>now-30*86400000 && dt<now)?dt:now;
+      const it=Object.assign({id,firstSeen:first,done:false,doneAt:null,updatedAt:now},fields); next.items.push(it); byId.set(id,it); }
+  }
+  // a newer step in the same chain of work replaces older open items, so each piece of work shows once
+  for(const r of (out && Array.isArray(out.items) ? out.items : [])){
+    const keep=String(r&&(r.id||r.link)||"").trim(); if(!keep || !Array.isArray(r.supersedes)) continue;
+    for(const sid of r.supersedes){ const old=byId.get(String(sid)); if(old && String(sid)!==keep && !old.done){ old.done=true; old.doneAt=now; old.cleared=true; old.supersededBy=keep; } }
+  }
+  // help items Claude dropped have been answered; direct asks always carry over
+  if(!opts.keepHelp) next.items=next.items.filter(i=> i.done || i.type==="FYI" || i.section!=="help" || returned.has(i.id));
+  const helpOpen=next.items.filter(i=>!i.done&&i.section==="help"&&i.type!=="FYI");
+  if(helpOpen.length>8){ const drop=new Set(helpOpen.sort((a,b)=>PRI.indexOf(a.priority)-PRI.indexOf(b.priority)).slice(8).map(i=>i.id)); next.items=next.items.filter(i=>!drop.has(i.id)); }
+  next.items=next.items.filter(i=> !(i.type==="FYI" && now-(i.firstSeen||0)>86400000) && !(i.done && now-(i.doneAt||0)>14*86400000));
+  next.seen=[...new Set([...(next.seen||[]),...newSeen])].slice(-3000);
+  next.lastRunAt=runAt;
+  if(!next.waitingSince) next.waitingSince=runAt;
+  return next;
+}
+function sampleProblem(e){
+  const c=e&&e.code;
+  if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled"||c==="capability_removed"||c==="tools_unavailable") return "Claude isn't allowed to sort new messages on this page, so new asks won't appear. Allow Claude in this page's Permissions.";
+  if(c==="rate_limited") return "You've hit a Claude usage limit, so sorting is paused. It will try again in 30 minutes.";
+  if(c==="session_expired") return "Your claude.ai session expired. Sign in again, then press Check now.";
+  if(c==="cancelled") return null;
+  return "Couldn't sort the latest messages this time. It will try again at the next check.";
+}
+
+// ---------- the cycle ----------
+function standardWindowStart(now){ return now - (weekdayPT(now)==="Mon" ? 72 : 24)*3600000; }
+const START_H = (CONFIG.hours&&Number.isFinite(+CONFIG.hours.start))?+CONFIG.hours.start:0, END_H = (CONFIG.hours&&Number.isFinite(+CONFIG.hours.end))?+CONFIG.hours.end:24; // local hours when automatic checks run
+const hourLabel = h => { h=((h%24)+24)%24; return (h%12||12)+(h<12?"am":"pm"); };
+const ALL_DAY = START_H<=0 && END_H>=24;
+const hourPT = ms => Number(new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"numeric",hour12:false}).format(ms)) % 24;
+const inHours = ms => { const h=hourPT(ms); return h>=START_H && h<END_H; };
+const nextLabel = ms => inHours(ms) ? fmtTime(ms) : hourLabel(START_H);
+async function cycle(manual){
+  if(running || !state || !mcp) return;
+  if(!manual && !inHours(Date.now())){ setStatus((lastCheck?"Checked "+fmtTime(lastCheck)+" · ":"")+"paused until "+hourLabel(START_H)); return; }
+  running=true; $("refreshBtn").disabled=true;
+  const now=Date.now();
+  let windowStart = state.lastRunAt ? Math.max(state.lastRunAt - 20*60000, now - 72*3600000) : standardWindowStart(now);
+  const backfill = false;
+  if(backfill){ windowStart=Math.min(windowStart, now-72*3600000); manual=true; }
+  try{
+    setStatus("Checking Slack…","busy");
+    const raw=await gather(windowStart);
+    lastCheck=Date.now();
+    if(!raw.searchesOk){ const [msg]=mcpProblem(raw.firstErr); setNotice("slack", msg || "Slack didn't answer just now. It will try again at the next check.", "err"); setStatus("Slack check failed "+fmtTime(lastCheck),"err"); return; }
+    setNotice("slack", raw.okCount<raw.total ? "Some channels couldn't be read this time; the rest are up to date." : null, "warn");
+    const seen=new Set(state.seen||[]); const fresh=raw.keys.filter(k=>!seen.has(k));
+    if(state.catchUp && !state.catchUp.done && !state.catchUp.checked){ const n=clone(state); n.catchUp.checked=true; save(n); }
+    if(!fresh.length && !manual){ setStatus("Checked "+fmtTime(lastCheck)+" · next "+nextLabel(lastCheck+EVERY)); return; }
+    if(!sample){ setNotice("claude","Claude isn't available in this view, so new messages can't be sorted. Open the page from claude.ai.","err"); setStatus("Checked "+fmtTime(lastCheck),"warn"); return; }
+    if(!manual && Date.now()<triagePausedUntil){ setStatus("Sorting paused · checked "+fmtTime(lastCheck),"warn"); return; }
+    setStatus((fresh.length?fresh.length+" new message"+(fresh.length===1?"":"s"):"Re-checking open asks")+" · Claude is sorting…","busy");
+    let out;
+    try{ out=await sample.json(buildPrompt(raw, windowStart), {tools:sampleTools(), modelTier:"default"}); setNotice("claude",null); }
+    catch(e){ const msg=sampleProblem(e); setNotice("claude",msg,"err"); triagePausedUntil=Date.now()+(e&&e.code==="rate_limited"?30:10)*60000; setStatus("Sorting failed · checked "+fmtTime(lastCheck),"err"); return; }
+    const next=merge(state, out, now, raw.keys);
+    save(next);
+    setStatus("Updated "+fmtTime(Date.now())+" · next check "+nextLabel(lastCheck+EVERY));
+  } catch(e){
+    const [msg]=mcpProblem(e); setNotice("slack", msg || "Something went wrong reading Slack. It will try again at the next check.", "err"); setStatus("Check failed","err");
+  } finally { running=false; $("refreshBtn").disabled=false; }
+}
+
+// ---------- boot ----------
+
+// ---------- manually added items ----------
+function note(t){ $("addNote").textContent=t||""; }
+$("addText").addEventListener("keydown",e=>{ if(e.key==="Enter" && (e.metaKey||e.ctrlKey)){ e.preventDefault(); $("addForm").requestSubmit(); } });
+$("addForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const text=$("addText").value.trim(); if(!text || !state) return;
+  const id="manual:"+Date.now();
+  const next=clone(state);
+  next.items.push({id,section:"direct",type:"To-do",theme:"Added by you",priority:"Medium",person:"",channel:"",text,link:"",resolved:false,manual:true,firstSeen:Date.now(),done:false,doneAt:null,updatedAt:Date.now()});
+  save(next); $("addText").value=""; note("Added. Sorting it…");
+  if(!sample){ note("Added under To-do."); return; }
+  try{
+    const r=await sample.json(`Sort one to-do item ${NAME}${WHO?" ("+WHO+")":""} typed into their asks tracker. Their team: ${ORG}.
+Item: """${text.slice(0,1500)}"""
+Rules: section "waiting" if they are waiting on someone else to do or send something${TRACK_TEAM?" (including asks made of their team)":""}; otherwise "direct" (something they need to do or answer). type: for "direct" always "To-do"; for "waiting": Approval | Feedback | Deliverable | Question. theme: a short label like ${THEME_EX}. priority: High if urgent, due today/tomorrow, launch or hiring related${VIP?", or from "+VIP_NAME:""}; Medium if this week; else Low. person: the other person involved (first name), or "" if none. askedBy: for "waiting" items asked of a team member by someone else, who asked; else "". text: the item rewritten as one clear line to ${NAME} ("you"), keeping every detail and deadline.
+Reply with only JSON: {"section":"","type":"","theme":"","priority":"","person":"","askedBy":"","text":""}`, {modelTier:"quick", cache:false});
+    const n2=clone(state); const it=n2.items.find(i=>i.id===id); if(!it){ note(""); return; }
+    const sec=r&&r.section==="waiting"?"waiting":"direct";
+    const types=sec==="waiting"?["Approval","Feedback","Deliverable","Question"]:["To-do"];
+    Object.assign(it,{section:sec,type:sec==="waiting"?(types.includes(r&&r.type)?r.type:"Question"):"To-do",theme:String(r&&r.theme||"Added by you").slice(0,60),priority:PRI.includes(r&&r.priority)?r.priority:"Medium",person:String(r&&r.person||"").slice(0,60),askedBy:sec==="waiting"?String(r&&r.askedBy||"").slice(0,40):"",text:String(r&&r.text||text).slice(0,600),updatedAt:Date.now()});
+    save(n2); note("Added under "+(sec==="waiting"?"Waiting on · "+it.type:"To-do")+".");
+  }catch(err){ note("Added under To-do. It couldn't be sorted automatically."); }
+});
+function setAddOpen(open){ $("addForm").hidden=!open; $("addJump").setAttribute("aria-expanded",String(open)); $("addJump").textContent=open?"Close":"Add item"; if(open) setTimeout(()=>$("addText").focus(),0); }
+$("addJump").setAttribute("aria-controls","addForm"); $("addJump").setAttribute("aria-expanded","false");
+$("addJump").onclick=()=>setAddOpen($("addForm").hidden);
+$("addText").addEventListener("keydown",e=>{ if(e.key==="Escape"){ setAddOpen(false); $("addJump").focus(); } });
+$("hint").textContent="Checks Slack every "+Math.round(EVERY/60000)+" minutes"+(ALL_DAY?"":" between "+hourLabel(START_H)+" and "+hourLabel(END_H))+" while this tab is open. \"Check now\" works any time. New messages are sorted by Claude; unticked asks carry over until you tick them. FYIs drop off after 24 hours.";
+$("refreshBtn").onclick=()=>cycle(true);
+$("backfillBtn").onclick=()=>backfill14();
+async function runLookback(start, end, label, onDone){
+  if(running || !state || !mcp) return false;
+  if(!sample){ setNotice("claude","Claude isn't available in this view, so the "+label+" can't run. Open the page from claude.ai.","err"); return false; }
+  running=true; ["refreshBtn","backfillBtn","catchupBtn"].forEach(b=>$(b).disabled=true);
+  const parts=Math.max(1, Math.min(4, Math.ceil((end-start)/(3.5*86400000)))), step=(end-start)/parts;
+  try{
+    for(let k=0;k<parts;k++){
+      const cs=start+k*step, ce=start+(k+1)*step, part=parts>1?" · part "+(k+1)+" of "+parts:"";
+      setStatus(label+part+" · reading Slack…","busy");
+      const raw=await gather(cs,{end:ce,noChannels:true});
+      if(!raw.searchesOk){ const [msg]=mcpProblem(raw.firstErr); setNotice("slack", msg || "Slack didn't answer during the "+label+". Try again later.", "err"); setStatus(label+" stopped","err"); return false; }
+      setStatus(label+part+" · Claude is sorting…","busy");
+      let out;
+      try{ out=await sample.json(buildPrompt(raw, cs, {backfill:true,end:ce}), {tools:sampleTools(), modelTier:"default"}); }
+      catch(e){ setNotice("claude", sampleProblem(e) || "The "+label+" was cancelled.", "err"); setStatus(label+" stopped","err"); return false; }
+      save(merge(state, out, state.lastRunAt, [], {keepHelp:true}));
+    }
+    const fin=clone(state); onDone(fin); save(fin);
+    setNotice("claude",null); setStatus(label.charAt(0).toUpperCase()+label.slice(1)+" done · "+fmtTime(Date.now()));
+    return true;
+  } catch(e){
+    const [msg]=mcpProblem(e); setNotice("slack", msg || "Something went wrong during the "+label+". Try again later.", "err"); setStatus(label+" failed","err"); return false;
+  } finally { running=false; ["refreshBtn","backfillBtn","catchupBtn"].forEach(b=>$(b).disabled=false); render(); }
+}
+function backfill14(){ const now=Date.now(); return runLookback(now-14*86400000, now, "2-week check", fin=>{ fin.backfill14At=Date.now(); }); }
+
+// ---------- catch up after time away ----------
+const AWAY_MS = 3*86400000, CATCHUP_MAX = 14*86400000, CATCHUP_TTL = 86400000;
+let lastSeenLocal = 0;
+function catchUpLive(){ const c=state&&state.catchUp; if(!c || c.done) return null; if(c.checked && Date.now()-c.offeredAt>CATCHUP_TTL) return null; return c; }
+function noteVisit(){
+  if(!state) return;
+  const now=Date.now(), prev=Math.max(state.lastOpenAt||0, state.lastRunAt||0, lastSeenLocal||0);
+  lastSeenLocal=now;
+  const next=clone(state); next.lastOpenAt=now;
+  const firstUse = !prev && !(state.items||[]).length && !state.catchUp;
+  if(firstUse) next.catchUp={from:now-CATCHUP_MAX, offeredAt:now, checked:false, done:false, first:true};
+  else if(prev && now-prev>AWAY_MS && !catchUpLive()) next.catchUp={from:Math.max(prev-3600000, now-CATCHUP_MAX), offeredAt:now, checked:false, done:false};
+  save(next);
+}
+function catchUp(){
+  const c=catchUpLive(); if(!c) return;
+  $("catchupBtn").hidden=true;
+  runLookback(c.from, Date.now(), "catch-up", fin=>{ if(fin.catchUp) fin.catchUp.done=true; });
+}
+$("catchupBtn").onclick=()=>catchUp();
+setStatus("Connecting…","busy");
+(async()=>{
+  const c=window.claude;
+  if(!c || !c.use){ setStatus("Open this page from claude.ai to see your live tracker.","err"); return; }
+  [db, mcp, sample] = await Promise.all([c.use("db"), c.use("mcp"), c.use("sample")]);
+  if(!db){ setStatus("Sign in to claude.ai to load your tracker.","err"); return; }
+  if(!mcp) setNotice("slack","Live Slack reads aren't available in this view, so the list won't update. Open the page from claude.ai.","err");
+  ref=db.doc("tracker/state");
+  let first=true;
+  ref.onSnapshot(snap=>{
+    state = snap.exists ? Object.assign(blank(), snap.data() && JSON.parse(JSON.stringify(snap.data()))) : (state||blank());
+    render();
+    if(first){ first=false; noteVisit(); setStatus("Loaded · checking Slack…","busy"); setTimeout(()=>cycle(false), 400); }
+  }, e=>{ setStatus("Tracker unavailable","err"); setNotice("db", e && e.code==="revoked" ? "Access to this tracker changed. Reload the page." : "Couldn't load the tracker. Reload the page to try again.","err"); });
+  setInterval(()=>cycle(false), EVERY);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible") return; if(Date.now()-lastSeenLocal>AWAY_MS) noteVisit(); else lastSeenLocal=Date.now(); if(Date.now()-lastCheck>EVERY) cycle(false); });
+})();
+})();
+</script>
